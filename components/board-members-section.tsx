@@ -2,7 +2,7 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent } from "@/components/ui/card"
-import { withBasePath } from "@/lib/base-path"
+import { boardMembers } from "@/lib/board-members"
 import { parseLang } from "@/lib/lang"
 import Link from "next/link"
 import { Instagram, Linkedin, Mail } from "lucide-react"
@@ -22,121 +22,6 @@ const sectionCopy = {
     getInTouch: "Kontakt aufnehmen",
   },
 } as const
-
-const boardMembers = [
-  {
-    name: "Sophie Lundgren",
-    avatarAlt: "Sophie Lundgren",
-    avatarSrc: "/assets/images/team/Sophie.jpeg",
-    title: {
-      en: "President",
-      pt: "Presidente",
-      de: "Präsidentin",
-    },
-  },
-  {
-    name: "João Gabriel Bento Alves",
-    avatarAlt: "João Gabriel Bento Alves",
-    avatarSrc: "/assets/images/team/Joao.jpeg",
-    title: {
-      en: "Head of Membership",
-      pt: "Responsável por Membros",
-      de: "Leiter Mitgliedschaft",
-    },
-  },
-  {
-    name: "Laura Santos de Quadros",
-    avatarAlt: "Laura Santos de Quadros",
-    avatarSrc: "/assets/images/team/Laura.JPG",
-    title: {
-      en: "Head of Academic Events and Legal",
-      pt: "Responsável por Eventos Acadêmicos e Jurídico",
-      de: "Leiterin Akademische Veranstaltungen & Recht",
-    },
-  },
-  {
-    name: "Elisa Lemmermann",
-    avatarAlt: "Elisa Lemmermann",
-    avatarSrc: "/assets/images/team/Elisa.JPG",
-    title: {
-      en: "Head of Marketing",
-      pt: "Responsável por Marketing",
-      de: "Leiterin Marketing",
-    },
-  },
-  {
-    name: "Ana Carolina Cunha",
-    avatarAlt: "Ana Carolina Cunha",
-    avatarSrc: "/assets/images/team/Carol.jpg",
-    title: {
-      en: "Head of IT",
-      pt: "Responsável de TI",
-      de: "Leiterin IT",
-    },
-  },
-  {
-    name: "Lorena Soares",
-    avatarAlt: "Lorena Soares",
-    avatarSrc: "/assets/images/team/Lorena.jpeg",
-    avatarClassName: "scale-100 object-[50%_20%]",
-    title: {
-      en: "Academic Events Analyst",
-      pt: "Analista de Eventos Acadêmicos",
-      de: "Analystin für Akademische Veranstaltungen",
-    },
-  },
-  {
-    name: "Laura Fadin",
-    avatarAlt: "Laura Fadin",
-    avatarSrc: "/assets/images/team/Laura Fadin.jpeg",
-    avatarClassName: "scale-100 object-[50%_10%]",
-    title: {
-      en: "Academic Events Analyst",
-      pt: "Analista de Eventos Acadêmicos",
-      de: "Analystin für Akademische Veranstaltungen",
-    },
-  },
-  {
-    name: "Clara Sarkozy",
-    avatarAlt: "Clara Sarkozy",
-    avatarSrc: "/assets/images/team/Clara.jpeg",
-    title: {
-      en: "Head of Events",
-      pt: "Responsável por Eventos",
-      de: "Leiterin Veranstaltungen",
-    },
-  },
-  {
-    name: "Gabriel Lagos",
-    avatarAlt: "Gabriel Lagos",
-    avatarSrc: "/assets/images/team/Gabriel.jpeg",
-    avatarClassName: "scale-105 object-[40%_10%]",
-    title: {
-      en: "Events Analyst",
-      pt: "Analista de Eventos",
-      de: "Event-Analyst",
-    },
-  },
-  {
-    name: "João Francisco Pinto Oliveira",
-    avatarAlt: "João Francisco Pinto Oliveira",
-    avatarSrc: "/assets/images/team/JF.jpg",
-    title: {
-      en: "Events Analyst",
-      pt: "Analista de Eventos",
-      de: "Event-Analyst",
-    },
-  },
-  {
-    name: "Lukas",
-    avatarAlt: "Lukas",
-    title: {
-      en: "Events Analyst",
-      pt: "Analista de Eventos",
-      de: "Event-Analyst",
-    },
-  },
-] as const
 
 function initialsFromName(name: string) {
   return name
@@ -174,7 +59,7 @@ export function BoardMembersSection() {
                   <Avatar size="2xl">
                     {"avatarSrc" in member ? (
                       <AvatarImage
-                        src={withBasePath(member.avatarSrc)}
+                        src={member.avatarSrc}
                         alt={member.avatarAlt}
                         className={
                           member.name === "Clara Sarkozy"

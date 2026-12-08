@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import * as React from "react"
 
+import { LanguageSwitcher } from "@/components/language-switcher"
 import { legalPageHref } from "@/lib/legal-links"
 import { parseLang } from "@/lib/lang"
 
@@ -44,20 +45,23 @@ export function SiteFooter() {
     <footer className="border-t border-border bg-muted/30">
       <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-6 py-6 text-sm text-muted-foreground sm:flex-row">
         <p>{copy.tagline}</p>
-        <nav aria-label="Legal" className="flex items-center gap-4">
-          <Link
-            href={privacyHref}
-            className="font-medium text-foreground underline-offset-4 transition-colors hover:text-brand-green hover:underline"
-          >
-            {copy.privacy}
-          </Link>
-          <Link
-            href={impressumHref}
-            className="font-medium text-foreground underline-offset-4 transition-colors hover:text-brand-green hover:underline"
-          >
-            {copy.impressum}
-          </Link>
-        </nav>
+        <div className="flex items-center gap-3">
+          <nav aria-label="Legal" className="flex items-center gap-4">
+            <Link
+              href={privacyHref}
+              className="font-medium text-foreground underline-offset-4 transition-colors hover:text-brand-green hover:underline"
+            >
+              {copy.privacy}
+            </Link>
+            <Link
+              href={impressumHref}
+              className="font-medium text-foreground underline-offset-4 transition-colors hover:text-brand-green hover:underline"
+            >
+              {copy.impressum}
+            </Link>
+          </nav>
+          <LanguageSwitcher />
+        </div>
       </div>
     </footer>
   )

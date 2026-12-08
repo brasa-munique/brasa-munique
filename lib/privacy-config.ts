@@ -1,10 +1,9 @@
 export const privacyConfig = {
   websiteUrl: "https://brasamunique.de",
   hosting: {
-    provider: "GitHub, Inc.",
-    service: "GitHub Pages",
-    privacyUrl:
-      "https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement",
+    provider: "Vercel Inc.",
+    service: "Vercel",
+    privacyUrl: "https://vercel.com/legal/privacy-policy",
   },
   supervisoryAuthority: {
     name: "Bayerisches Landesamt für Datenschutzaufsicht (BayLDA)",

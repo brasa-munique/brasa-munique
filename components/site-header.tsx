@@ -2,17 +2,15 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Globe, Menu } from "lucide-react"
+import { Menu } from "lucide-react"
 import * as React from "react"
 import { usePathname, useSearchParams } from "next/navigation"
 
 import {
   NavigationMenu,
-  NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
-  NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu"
 import {
   Sheet,
@@ -22,7 +20,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { withBasePath } from "@/lib/base-path"
+import { AuthNav } from "@/components/auth-nav"
 import { cn } from "@/lib/utils"
 
 const mainNav = [
@@ -33,12 +31,6 @@ const mainNav = [
   { href: "/", labelKey: "contact", hash: "#contact" },
 ] as const
 
-const languageNav = [
-  { code: "pt", label: "PT" },
-  { code: "en", label: "EN" },
-  { code: "de", label: "DE" },
-] as const
-
 const headerCopy = {
   en: {
     home: "Home",
@@ -46,7 +38,8 @@ const headerCopy = {
     events: "Events",
     community: "Community",
     contact: "Contact",
-    languageSrOnly: "Language",
+    becomeMember: "Become a member",
+    account: "Member area",
   },
   pt: {
     home: "Início",
@@ -54,7 +47,8 @@ const headerCopy = {
     events: "Eventos",
     community: "Comunidade",
     contact: "Contato",
-    languageSrOnly: "Idioma",
+    becomeMember: "Torne-se membro",
+    account: "Área de membros",
   },
   de: {
     home: "Startseite",
@@ -62,7 +56,8 @@ const headerCopy = {
     events: "Veranstaltungen",
     community: "Community",
     contact: "Kontakt",
-    languageSrOnly: "Sprache",
+    becomeMember: "Mitglied werden",
+    account: "Mitgliederbereich",
   },
 } as const
 
@@ -90,20 +85,20 @@ export function SiteHeader() {
     [searchParams, currentLang]
   )
 
-  const languageHref = React.useCallback(
-    (lang: "en" | "pt" | "de") => {
-      const next = new URLSearchParams(searchParams.toString())
-      next.set("lang", lang)
-      const query = next.toString()
-      const targetPath = pathname || "/"
-      return `${targetPath}${query ? `?${query}` : ""}`
-    },
-    [pathname, searchParams]
-  )
-
   const normalizedPath = pathname?.replace(/\/$/, "") ?? ""
   const isLegalPage = normalizedPath === "/impressum" || normalizedPath === "/datenschutz"
-  const solidHeader = scrolled || isLegalPage
+  const isAuthPage =
+    normalizedPath === "/login" ||
+    normalizedPath === "/signup" ||
+    normalizedPath.startsWith("/members") ||
+    normalizedPath === "/account" ||
+    normalizedPath.startsWith("/admin")
+  const solidHeader = scrolled || isLegalPage || isAuthPage
+
+  const authLabels = {
+    becomeMember: copy.becomeMember,
+    account: copy.account,
+  }
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10)
@@ -130,7 +125,7 @@ export function SiteHeader() {
           className="flex shrink-0 items-center gap-2.5 rounded-md outline-none ring-offset-background transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <Image
-            src={withBasePath("/logo.png")}
+            src="/logo.png"
             alt="BRASA Munique"
             width={477}
             height={524}
@@ -149,7 +144,7 @@ export function SiteHeader() {
 
         {/* Desktop navigation */}
         <NavigationMenu viewport={false} className="hidden max-w-none flex-1 justify-end md:flex">
-          <NavigationMenuList className="flex-wrap justify-end gap-1">
+          <NavigationMenuList className="flex-wrap items-center justify-end gap-1">
             {mainNav.map(({ href, labelKey, hash }) => (
               <NavigationMenuItem key={`${href}-${labelKey}`}>
                 <NavigationMenuLink
@@ -166,40 +161,13 @@ export function SiteHeader() {
               </NavigationMenuItem>
             ))}
 
-            <NavigationMenuItem>
-              <NavigationMenuTrigger
-                className={cn(
-                  "gap-1",
-                  solidHeader
-                    ? "bg-transparent hover:bg-brand-blue-light/15 focus:bg-brand-blue-light/15 data-popup-open:bg-brand-blue-light/20 data-popup-open:hover:bg-brand-blue-light/20 data-open:bg-brand-blue-light/20 data-open:hover:bg-brand-blue-light/20 data-open:focus:bg-brand-blue-light/20"
-                    : "bg-transparent text-white hover:bg-white/10 focus:bg-white/10 data-popup-open:bg-white/15 data-popup-open:hover:bg-white/15 data-open:bg-white/15 data-open:hover:bg-white/15 data-open:focus:bg-white/15"
-                )}
-              >
-                <Globe className="size-4" aria-hidden="true" />
-                <span className="sr-only">{copy.languageSrOnly}</span>
-              </NavigationMenuTrigger>
-              <NavigationMenuContent className="right-0 left-auto w-[88px] md:w-[88px]">
-                <ul className="grid w-full gap-1 p-2">
-                  {languageNav.map(({ code, label }) => (
-                    <li key={code}>
-                      <NavigationMenuLink asChild>
-                        <Link
-                          href={languageHref(code)}
-                          className={cn(
-                            "justify-center",
-                            currentLang === code ? "font-semibold text-brand-green" : ""
-                          )}
-                        >
-                          {label}
-                        </Link>
-                      </NavigationMenuLink>
-                    </li>
-                  ))}
-                </ul>
-              </NavigationMenuContent>
+            <NavigationMenuItem className="ml-1">
+              <AuthNav variant="cta" solidHeader={solidHeader} labels={authLabels} />
             </NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>
+
+        <AuthNav variant="profile" solidHeader={solidHeader} labels={authLabels} />
 
         {/* Mobile navigation */}
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -214,46 +182,33 @@ export function SiteHeader() {
           >
             <Menu className="size-5" aria-hidden="true" />
           </SheetTrigger>
-          <SheetContent side="right" className="w-[85vw] max-w-sm">
-            <SheetHeader>
-              <SheetTitle>Menu</SheetTitle>
-            </SheetHeader>
+            <SheetContent side="right" className="w-[85vw] max-w-sm">
+              <SheetHeader>
+                <SheetTitle>Menu</SheetTitle>
+              </SheetHeader>
 
-            <nav aria-label="Mobile navigation" className="mt-2 flex flex-col gap-2">
-              {mainNav.map(({ href, labelKey, hash }) => (
-                <SheetClose asChild key={`${href}-${labelKey}`}>
-                  <Link
-                    href={withLang(href, hash)}
-                    className="rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted"
-                  >
-                    {copy[labelKey]}
-                  </Link>
-                </SheetClose>
-              ))}
-            </nav>
-
-            <div className="mt-4 border-t pt-4">
-              <p className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                {copy.languageSrOnly}
-              </p>
-              <div className="flex items-center gap-2">
-                {languageNav.map(({ code, label }) => (
-                  <SheetClose asChild key={code}>
+              <nav aria-label="Mobile navigation" className="mt-2 flex flex-col gap-2">
+                {mainNav.map(({ href, labelKey, hash }) => (
+                  <SheetClose asChild key={`${href}-${labelKey}`}>
                     <Link
-                      href={languageHref(code)}
-                      className={cn(
-                        "rounded-md border px-2 py-1 text-xs font-medium",
-                        currentLang === code
-                          ? "border-brand-green bg-brand-green/10 text-brand-green"
-                          : "border-border text-foreground hover:bg-muted"
-                      )}
+                      href={withLang(href, hash)}
+                      className="rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted"
                     >
-                      {label}
+                      {copy[labelKey]}
                     </Link>
                   </SheetClose>
                 ))}
+              </nav>
+
+              <div className="mt-4 border-t pt-4">
+                <AuthNav
+                  variant="menu"
+                  solidHeader
+                  compact
+                  labels={authLabels}
+                  onNavigate={() => setMobileMenuOpen(false)}
+                />
               </div>
-            </div>
           </SheetContent>
         </Sheet>
       </div>
